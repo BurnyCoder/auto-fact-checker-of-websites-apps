@@ -90,3 +90,24 @@ not results, and are checked in section 2.
   something this change caused.
 * Not verified here: how GitHub renders the README (mermaid, `<details>`, GIF). That is checked on the pushed branch
   before merging.
+
+## 6. Plan-completeness check (after merging PR #27)
+
+Each item of the approved plan was compared with `main`. Four gaps were found and closed in a follow-up PR:
+* the poster did not embed `h4_checkworthiness.png`, although the plan lists it in the results column. It now sits
+  next to the accuracy plot, with calibration on its own row underneath.
+* the stale-marker test only checked that `reports/generated/<key>.md` existed. It now also requires every README block
+  to equal its generated file. Checked by altering one number in a copy of the README: the test flags `eval_table`.
+* Methodology had no licence for CheckThat! 2024. None is stated: the repository README defers to the task folders,
+  which have no licence file. That was checked on 2026-12-08 through the GitLab API listing of `task1/` and
+  `task1/data/`, and inside the data zips. The README now says so. The licence section also says what is redistributed:
+  AVeriTeC claim texts and gold labels in `site/data/` and the Hugging Face dataset (CC-BY-NC-4.0, with attribution);
+  for CheckThat!, only ids, labels and model outputs, plus four example sentences.
+* Methodology now links `reports/preregistration.md`. Generated files are written with LF line endings, as `fill()`
+  already does for the README, so Windows runs no longer leave CRLF warnings.
+
+All other plan items were already done:
+* the four commit units, the GIF options and the GIF itself (under 5 MB, sped up 4×, `extension-demo.png` unchanged)
+* all 19 README sections and the 29 glossary terms
+* the regeneration, paper rebuild, audit note, no-loss check and GitHub rendering check
+* the budget check after the GIF (+$0.10)

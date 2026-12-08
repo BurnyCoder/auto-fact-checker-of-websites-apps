@@ -344,7 +344,8 @@ in the [collection](https://huggingface.co/collections/BurnyCoder/fact-checking-
   exposes no temperature or seed ([configuration docs](https://code.claude.com/docs/en/agent-sdk/configuration.md)), so run-to-run variance is measured instead (E2).
 * **Data.** [AVeriTeC](https://github.com/MichSchli/AVeriTeC) dev (real claims with four labels, licence CC-BY-NC-4.0) serves as the held-out test set. The web
   conditions use a label-stratified sample (seed and ids in [`results/samples/dev_web_sample.json`](results/samples/dev_web_sample.json)); the OCR test uses
-  every dev claim. Check-worthiness uses the [CLEF CheckThat! 2024 Task 1](https://gitlab.com/checkthat_lab/clef2024-checkthat-lab) English test set. AVeriTeC train and
+  every dev claim. Check-worthiness uses the [CLEF CheckThat! 2024 Task 1](https://gitlab.com/checkthat_lab/clef2024-checkthat-lab) English test set (no licence is stated: the
+  repository README defers to the task folders, which have none; checked 2026-12-08). AVeriTeC train and
   CheckThat! dev were used only for development and the pilot. `eval/datasets.py` downloads the official files once into
   `data/raw/` (gitignored).
 * **Conditions.**
@@ -368,7 +369,8 @@ in the [collection](https://huggingface.co/collections/BurnyCoder/fact-checking-
     selective accuracy, and [Fleiss' κ](https://doi.org/10.1037/h0031619).
 * **Leakage control.** Blocklists for the benchmark and fact-check sites, plus an audit of every web-condition claim's
   tool *results*. H1/H2 are re-run without the flagged claims (sensitivity analysis).
-* **Preregistration and budget.** Hypotheses, n and decision rules were frozen at tag `prereg-v1`, after a pilot on
+* **Preregistration and budget.** Hypotheses, n and decision rules were frozen in
+  [`reports/preregistration.md`](reports/preregistration.md) at tag `prereg-v1`, after a pilot on
   AVeriTeC train sized the study (`eval/power.py`). Later changes are labelled exploratory. Every model call is recorded in
   the committed ledger, and the cap is enforced in code.
 
@@ -727,4 +729,8 @@ Evaluation and docs: numpy · scikit-learn · matplotlib · pandoc + xelatex (pa
 
 ## License
 
-Code: MIT (see `LICENSE`). Benchmark data used in `eval/` keeps its own licence (AVeriTeC: CC-BY-NC-4.0).
+Code: MIT (see `LICENSE`). Benchmark data used in `eval/` keeps its own terms (AVeriTeC: CC-BY-NC-4.0; CheckThat! 2024:
+no licence stated). The raw benchmark files are not committed (`data/raw/` is gitignored). The results explorer data
+(`site/data/`) and the Hugging Face dataset include AVeriTeC claim texts and gold labels, released under CC-BY-NC-4.0
+with attribution. CheckThat! results store only sentence ids, gold labels and model outputs; the README quotes four
+sentences as examples.
