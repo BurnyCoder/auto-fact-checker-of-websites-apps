@@ -265,7 +265,7 @@ three-claim auto-check limit and a daily cap this is workable for personal use o
 
 * **Sample size.** The $10 budget limited the web arms to 120 claims; effects below the minimum detectable effect
   (13.5–17.5 points) are inconclusive, and per-class results for the two rare labels rest on 9 claims each.
-* **Memorisation.** AVeriTeC claims date from 2020–2022 and Haiku 5.5's training data extends to mid-2026; the
+* **Memorisation.** The AVeriTeC claims used here date from 2020 (dev: August–October 2020; the pilot's train claims end in August 2020) and Haiku 5.5's training data cutoff is June 2026 ([models overview](https://platform.claude.com/docs/en/about-claude/models/overview)); the
   closed-book arm measures memorised knowledge, which makes H1 a conservative test of retrieval and inflates absolute
   accuracy compared with genuinely new claims.
 * **Leakage.** Blocking 57 fact-check publishers removes their ordinary news too; syndicated copies of fact-checks on

@@ -74,6 +74,15 @@ not results, and are checked in section 2.
   * an overclaim in the X image and poster: the H2 headline said fact-check sites "add little", but the 95 % CI runs from
     −5.8 to +9.2 points and does not exclude a sizeable gain. The headline now takes its verdict word from the CI rule
     (`direction()`): "no detectable difference".
+  * a wrong date range: the poster, the paper (Limitations, "Memorisation") and `reports/exp-02-h1-h2-retrieval.md` said
+    the AVeriTeC claims date from "2020–2022". Parsing the files shows dev claims from 2020-08-26 to 2020-10-31, and
+    train claims (pilot only) ending 2020-08-25. The poster now computes the range from the sample. The paper and report
+    now say 2020 and cite Haiku 5.5's training data cutoff, June 2026, from the
+    [models overview](https://platform.claude.com/docs/en/about-claude/models/overview). `reports/preregistration.md`
+    has the same wrong range (line 107). It stays as it is, because that file is frozen at tag `prereg-v1`; the
+    correction is recorded here.
+  * a poster limitation that overclaimed ("memory helps every arm") now reads "the model may already have seen their
+    fact-checks".
 * The demo GIF uses real Haiku verdicts with the verdict cache turned off. The recording cost about $0.10, in the ledger
   under "app & demos".
 * `tests/test_extension_e2e.py::test_failed_check_explains_why_in_the_card` failed once in a full run and passed when

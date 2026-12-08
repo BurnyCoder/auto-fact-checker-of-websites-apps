@@ -41,7 +41,6 @@ NAME = {"Supported": "Supported", "Refuted": "Refuted", "Not Enough Evidence": "
         "Conflicting Evidence/Cherrypicking": "Conflicting"}
 REPO = "https://github.com/BurnyCoder/auto-fact-checker-of-websites-apps"
 EXPLORER = "https://burnycoder.github.io/auto-fact-checker-of-websites-apps/"
-HF_DATASET = "https://huggingface.co/datasets/BurnyCoder/fact-check-what-you-see-results"
 ARMS = ("closed_book", "web_blocked", "web_default")             # control, ablation, method (product)
 
 
@@ -92,9 +91,9 @@ def domain(url: str) -> str:
 
 
 def iso(ddmmyyyy: str | None) -> str:
-    """AVeriTeC claim dates are dd-mm-yyyy; README shows ISO dates."""
+    """AVeriTeC claim dates are d-m-yyyy (not zero-padded, e.g. 9-9-2020); README shows zero-padded ISO dates, which sort."""
     d = (ddmmyyyy or "").split("-")
-    return f"{d[2]}-{d[1]}-{d[0]}" if len(d) == 3 else "date unknown"
+    return f"{d[2]}-{int(d[1]):02d}-{int(d[0]):02d}" if len(d) == 3 else "date unknown"
 
 
 def preds(rows: list[dict], arm: str) -> list[str]:
@@ -416,7 +415,7 @@ def _image(fig, rect: list[float], path, caption: str | None = None, fs: float =
         ax.set_title(caption, fontsize=fs, color=MUTED, loc="left")
 
 
-def fig_poster(summary: dict, maj: str, name: str = "poster") -> str:
+def fig_poster(summary: dict, maj: str, claim_span: str, name: str = "poster") -> str:
     """Conference poster (NeurIPS 2026 main-conference format, 140 x 90 cm landscape) summarising the whole paper."""
     c, h3, h4 = summary["confirmatory"], summary["h3"], summary["h4"]
     date = re.search(r'^date: "([^"]+)"', (ROOT / "reports" / "paper" / "paper.md").read_text(encoding="utf-8"), re.MULTILINE)
@@ -468,8 +467,10 @@ def fig_poster(summary: dict, maj: str, name: str = "poster") -> str:
     audit = c["audit"]["web_blocked"]["factcheck_seen_rate"]
     _panel(fig, [x[3], 0.03, w, 0.29], "Negative results and limits", [(ok, t) for ok, t in headlines(summary)[3:]] + [
         (False, f"Leakage: fact-check titles/URLs reached the blocked arm for {pct(audit)} of claims via unblocked outlets."),
-        (None, "AVeriTeC claims (2020–2022) predate the model's training data; OCR was tested on clean renders, not real screens."),
-        (None, f"Next: real screens, newer claims, larger samples for rare labels. Data: {HF_DATASET.removeprefix('https://')}")],
+        (None, (f"The sampled AVeriTeC claims ({claim_span}) are far older than Haiku 5.5's training cutoff (June 2026, Anthropic "
+               "models overview), so the model may already have seen their fact-checks; OCR was tested on clean renders, "
+               "not real screens.")),
+        (None, "Next: real screens, newer claims, larger samples for rare labels (code, data and explorer: see header).")],
         fs=14, color=LABEL_COLORS["Refuted"])
     path = FIG / f"{name}.png"
     fig.savefig(path)
@@ -486,6 +487,7 @@ def build(summary: dict, rows: list[dict], h4_rows: list[dict]) -> dict[str, str
     maj = majority_label(rows)
     fig_outcome_map(rows, maj)
     fig_social(summary, maj)
-    fig_poster(summary, maj)                                   # embeds outcome_map.png, so it comes after it
+    dates = sorted(iso(r["date"]) for r in rows if r.get("date"))   # claim dates of the sample, ISO so they sort
+    fig_poster(summary, maj, f"{dates[0]} to {dates[-1]}")     # embeds outcome_map.png, so it comes after it
     return {"readme_design": block_design(power), "readme_better_worse": block_better_worse(summary, rows),
             "readme_examples": block_examples(summary, rows, h4_rows), "run_matrix": block_run_matrix(summary)}
