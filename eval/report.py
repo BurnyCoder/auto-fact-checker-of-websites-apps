@@ -730,7 +730,7 @@ def main() -> None:
     from eval import readme_assets  # local import: readme_assets imports helpers from this module
     blocks.update(readme_assets.build(summary, site_rows, h4_rows))
     for key, text in blocks.items():
-        (GEN / f"{key}.md").write_text(text, encoding="utf-8")
+        (GEN / f"{key}.md").write_text(text, encoding="utf-8", newline="\n")   # LF, like fill(): no CRLF churn
     (RESULTS / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     for target in [ROOT / "README.md", *sorted((ROOT / "reports").glob("*.md")), ROOT / "reports" / "paper" / "paper.md"]:
         fill(target, blocks)
