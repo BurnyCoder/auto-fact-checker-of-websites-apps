@@ -101,7 +101,7 @@ Claims flagged by the leakage audit in either web arm: **82**. Re-running the pa
   seen), but fact-check content is hard to remove from a live web index. The preregistered sensitivity analysis (all
   claims flagged in either arm removed) keeps too few claims to conclude anything and is not a random subset. The
   exploratory version that removes only the claims flagged in the blocked arm still shows a clear retrieval benefit.
-  Our reading: retrieval helps on its own, but part of the headline gain on these well-known 2020–2022 claims comes
+  Our reading: retrieval helps on its own, but part of the headline gain on these well-known 2020 claims comes
   from reaching other people's fact-checks, and the size of the benefit for genuinely new claims is uncertain.
 * **Rare labels stay hard.** Per-class F1 for *Not Enough Evidence* and *Conflicting/Cherry-picking* is low in every
   arm and rests on 9 claims each, consistent with earlier AVeriTeC systems.

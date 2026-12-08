@@ -126,11 +126,11 @@ Permutation test vs the best baseline (heuristic, F1 0.424): p < 0.001, Holm-adj
 <!-- GEN:budget -->
 | Phase | API-equivalent USD |
 |---|---|
-| app & demos | $1.95 |
+| app & demos | $2.18 |
 | development & tests | $0.24 |
 | evaluation | $6.15 |
 | pilot | $1.11 |
-| **total** | **$9.44** of $20.00 (the evaluation ran under the earlier $10.00 cap) |
+| **total** | **$9.67** of $20.00 (the evaluation ran under the earlier $10.00 cap) |
 
-3081 model calls; billed via subscription for $9.44.
+3101 model calls; billed via subscription for $9.67.
 <!-- /GEN:budget -->

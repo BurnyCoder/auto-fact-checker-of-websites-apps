@@ -1,14 +1,21 @@
 """Run the real extension + real backend (Haiku) on a live page and save screenshots for the docs.
 
 Usage:  uv run python scripts/demo_extension.py https://en.wikipedia.org/wiki/Great_Wall_of_China --verdicts 3
+        ... --gif docs/images/extension-demo.gif --speed 4     # also record the session as an animated GIF
 Global context: this is the "run it like a user" check for the browser path. It spends real
 (API-equivalent) budget through the normal app ledger purposes (app-extract / app-verify).
+Sources: Playwright video recording (record_video_dir; the file is written when the context closes),
+https://playwright.dev/python/docs/videos ; ffmpeg two-pass GIF palette (palettegen / paletteuse),
+https://ffmpeg.org/ffmpeg-filters.html#palettegen-1 and https://ffmpeg.org/ffmpeg-filters.html#paletteuse
 """
 
 from __future__ import annotations
 
 import argparse
+import shutil
 import socket
+import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -28,24 +35,40 @@ def free_port() -> int:
         return s.getsockname()[1]
 
 
+def webm_to_gif(webm: Path, gif: Path, speed: float, width: int = 720, fps: int = 5) -> None:
+    """Speed up (setpts), drop to `fps`, scale, then build one 256-colour palette for the whole clip and apply it."""
+    vf = (f"setpts=PTS/{speed},fps={fps},scale={width}:-1:flags=lanczos,"
+          "split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4")
+    subprocess.run([shutil.which("ffmpeg"), "-y", "-loglevel", "error", "-i", str(webm), "-vf", vf, "-loop", "0", str(gif)],
+                   check=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("url")
     ap.add_argument("--verdicts", type=int, default=3, help="stop after this many verdicts")
     ap.add_argument("--out", default=str(ROOT / "docs" / "images" / "extension-demo.png"))
     ap.add_argument("--timeout", type=float, default=420)
+    ap.add_argument("--gif", default=None, help="also record the session and write it as an animated GIF here")
+    ap.add_argument("--speed", type=float, default=1.0, help="GIF playback speed-up (say so in any caption)")
     args = ap.parse_args()
+    if args.gif and shutil.which("ffmpeg") is None:
+        sys.exit("--gif needs ffmpeg on PATH (https://ffmpeg.org/download.html)")
+    video_dir = Path(tempfile.mkdtemp()) if args.gif else None
 
     settings = load_settings()
     setup_logging(settings.logs_dir, name="demo-extension")
     backend = Backend(settings, port=free_port())
+    if args.gif:
+        backend.service.cache = None          # a recording must show live verification, not instant cache hits
     verdicts: list[dict] = []
     backend.service.listeners.append(lambda e: verdicts.append(e) if e["type"] == "verdict" else None)
     backend.start()
     with sync_playwright() as p:
+        video = {"record_video_dir": str(video_dir), "record_video_size": {"width": 1280, "height": 900}} if video_dir else {}
         ctx = p.chromium.launch_persistent_context(
             tempfile.mkdtemp(), channel="chromium", headless=True, viewport={"width": 1280, "height": 900},
-            args=[f"--disable-extensions-except={ROOT / 'extension'}", f"--load-extension={ROOT / 'extension'}"])
+            args=[f"--disable-extensions-except={ROOT / 'extension'}", f"--load-extension={ROOT / 'extension'}"], **video)
         worker = ctx.service_workers[0] if ctx.service_workers else ctx.wait_for_event("serviceworker")
         # wait for the extension's one-time settings migration (onInstalled), or it can overwrite what is set here
         worker.evaluate("""async () => { for (let i = 0; i < 100; i++) {
@@ -70,18 +93,20 @@ def main() -> None:
         for e in verdicts:
             v = e["verdict"]
             print(f"- {v.label} {v.confidence:.2f} | {v.claim} | flags={v.flags} | ${v.cost_usd:.4f}")
-        # hover the first verdict's highlighted text to open the card, then screenshot
-        # (a point on plain text, not a link: hovering a link also opens the site's own link preview)
+        # hover the first verdict's highlighted text to open the card, then screenshot. The point comes from the
+        # highlight range's own rectangles (content.js opens the card when the caret position under the mouse is
+        # inside a claim range); a rectangle of the whole text node could start before the claim. The point must
+        # be on plain text, not a link: hovering a link also opens the site's own link preview.
         rect = page.evaluate("""() => {
             for (const k of ['fc-refuted','fc-conflicting','fc-supported','fc-nee']) {
               for (const range of CSS.highlights.get(k) || []) {
-                for (const n of [range.startContainer, range.endContainer]) {
-                  if (n.nodeType !== 3 || n.parentElement.closest('a')) continue;
-                  const t = document.createRange(); t.selectNodeContents(n);
-                  const r = t.getClientRects()[0]; if (!r) continue;
-                  window.scrollBy(0, r.top - 200);
-                  const r2 = t.getClientRects()[0];
-                  return {x: r2.left + Math.min(20, r2.width / 2), y: r2.top + r2.height / 2};
+                const first = range.getClientRects()[0]; if (!first) continue;
+                window.scrollBy(0, first.top - 200);
+                for (const r of range.getClientRects()) {
+                  if (r.width < 12) continue;
+                  const x = r.left + Math.min(20, r.width / 2), y = r.top + r.height / 2;
+                  const el = document.elementFromPoint(x, y);
+                  if (el && !el.closest('a')) return {x, y};
                 }
               }
             } return null; }""")
@@ -90,7 +115,12 @@ def main() -> None:
             page.wait_for_timeout(700)
         page.screenshot(path=args.out)
         print("screenshot:", args.out)
-        ctx.close()
+        if video_dir:
+            page.wait_for_timeout(int(3000 * args.speed))         # let the GIF end on the open card for ~3 s
+        ctx.close()                                                # writes the video file
+        if video_dir:
+            webm_to_gif(Path(page.video.path()), Path(args.gif), args.speed)
+            print(f"gif: {args.gif} ({Path(args.gif).stat().st_size / 1e6:.1f} MB, sped up {args.speed:g}x)")
     backend.stop()
     print(f"ledger total: ${backend.ledger.spent_total():.4f}")
 
