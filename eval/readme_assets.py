@@ -458,8 +458,10 @@ def fig_poster(summary: dict, maj: str, claim_span: str, name: str = "poster") -
         (None, (f"Preregistered (tag prereg-v1): McNemar, bootstrap CIs, non-inferiority margin 3 points, permutation "
                f"test, Holm. $10 cap → n = {power['n_web']}, MDE {100 * mdes[0]:.1f}–{100 * mdes[-1]:.1f} points."))],
         fs=15, width=46, gap=0.45)
-    _image(fig, [x[2], 0.555, w, 0.315], FIG / "confirmatory_accuracy.png", "H1/H2: accuracy by condition")
-    _image(fig, [x[3], 0.555, w, 0.315], FIG / "confirmatory_calibration.png", "Calibration of stated confidence")
+    # results area, top to bottom: accuracy | check-worthiness, then calibration across both columns, then the outcome map
+    _image(fig, [x[2], 0.715, w, 0.15], FIG / "confirmatory_accuracy.png", "H1/H2: accuracy by condition")
+    _image(fig, [x[3], 0.715, w, 0.15], FIG / "h4_checkworthiness.png", "H4: check-worthiness F1 vs simple baselines")
+    _image(fig, [x[2], 0.549, 2 * w + 0.008, 0.143], FIG / "confirmatory_calibration.png", "Calibration of stated confidence")
     _image(fig, [x[2], 0.33, 2 * w + 0.008, 0.215], FIG / "outcome_map.png")
     _panel(fig, [x[2], 0.03, w, 0.29], "Results", [(ok, t) for ok, t in headlines(summary)[:3]] + [
         (None, (f"Calibration: stated {pct(c['arms']['web_default']['mean_confidence'])} vs {pct(c['arms']['web_default']['accuracy'])} "
