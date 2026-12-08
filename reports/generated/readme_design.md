@@ -1,0 +1,1 @@
+The evaluation ran under a $10 API-equivalent cap, which limited the web-search comparisons to 120 claims (minimum detectable effect 13.5–17.5 accuracy points at 80 % power, sized from a 25-claim pilot), so small effects show up as "inconclusive", not as "no effect".

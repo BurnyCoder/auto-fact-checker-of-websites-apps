@@ -589,8 +589,9 @@ def _slim(r: dict) -> dict:
             "computations": [c.get("command") for c in v.get("computations", [])][:5]}
 
 
-def export_site(summary: dict) -> None:
-    """Write site/data/{summary,claims,h3}.json for the GitHub Pages explorer (site/index.html)."""
+def export_site(summary: dict) -> list[dict]:
+    """Write site/data/{summary,claims,h3}.json for the GitHub Pages explorer (site/index.html); return the claim rows
+    (claim text, gold, per-arm verdicts) so eval/readme_assets.py builds README examples from the same data."""
     from eval.datasets import load_averitec
 
     out = ROOT / "site" / "data"
@@ -608,6 +609,7 @@ def export_site(summary: dict) -> None:
                 "clean_pred": h3["h3_clean"][i].get("pred"), "ocr_pred": h3["h3_ocr"][i].get("pred")}
                for i in sorted(set(h3["h3_clean"]) & set(h3["h3_ocr"]), key=lambda i: int(i.split("-")[1]))]
     (out / "h3.json").write_text(json.dumps(h3_rows, ensure_ascii=False), encoding="utf-8")
+    return rows
 
 
 # ---------------------------------------------------------------------------------------------- template filling
@@ -724,10 +726,12 @@ def main() -> None:
     blocks.update(blocks_eval_table(summary))
     blocks.update(blocks_readme(summary))
     blocks.update(blocks_abstract(summary))
+    site_rows = export_site(summary)
+    from eval import readme_assets  # local import: readme_assets imports helpers from this module
+    blocks.update(readme_assets.build(summary, site_rows, h4_rows))
     for key, text in blocks.items():
         (GEN / f"{key}.md").write_text(text, encoding="utf-8")
     (RESULTS / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    export_site(summary)
     for target in [ROOT / "README.md", *sorted((ROOT / "reports").glob("*.md")), ROOT / "reports" / "paper" / "paper.md"]:
         fill(target, blocks)
     print(json.dumps({k: (v.get("H1", {}).get("accuracy_diff") if isinstance(v, dict) else v) for k, v in summary.items()}, indent=1)[:1500])

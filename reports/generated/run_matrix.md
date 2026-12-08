@@ -1,0 +1,9 @@
+| # | Run | Data (split) | n | Conditions compared | Model and tools | Type | Report |
+|---|---|---|---|---|---|---|---|
+| 0 | Development and debugging | AVeriTeC train, CheckThat! dev, synthetic text, live pages (never the test data) | – | – | Haiku 5.5 | development | [exp-00](reports/exp-00-development.md) |
+| 1 | Pilot (sizes the study) | AVeriTeC train | 25 claims × 3 | `closed_book` (sandbox only) · `web_blocked` (web tools, 57 fact-check publishers + fact-check URL paths blocked) · `web_default` (product: only dataset mirrors blocked) | Haiku 5.5 agent; WebSearch ≤ 2, WebFetch ≤ 3, fetch_file, offline bash sandbox | exploratory | [exp-01](reports/exp-01-pilot.md) |
+| 2 | H1/H2: retrieval vs memory; value of fact-check sites | AVeriTeC dev, label-stratified sample | 120 claims × 3 | same 3 arms | same | confirmatory | [exp-02](reports/exp-02-h1-h2-retrieval.md) |
+| 3 | H3: OCR capture channel | AVeriTeC dev (all) | 500 claims × 2 | `h3_clean` (exact text) vs `h3_ocr` (rendered in 2 layouts × 3 font sizes → Windows OCR); both extract, then verify closed-book | Haiku 5.5; Windows.Media.Ocr | confirmatory | [exp-03](reports/exp-03-h3-ocr.md) |
+| 4 | H4: check-worthiness | CLEF CheckThat! 2024 Task 1 English test | 341 sentences | product extractor vs number/quantity heuristic, all-positive, stratified random | Haiku 5.5, no tools (zero-shot) | confirmatory | [exp-04](reports/exp-04-h4-checkworthiness.md) |
+| 5 | E2: run-to-run variance | AVeriTeC dev sample | 100 claims × 3 runs | `closed_book` repeated | Haiku 5.5; sandbox | exploratory | [exp-05](reports/exp-05-e2-variance.md) |
+| 6 | E3: correction faithfulness | the product's Refuted/Conflicting verdicts from row 2 | 87 corrections | correction vs the fact-checkers' justification | Haiku 5.5 judge, no tools | exploratory | [exp-06](reports/exp-06-e3-corrections.md) |
