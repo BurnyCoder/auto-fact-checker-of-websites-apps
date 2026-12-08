@@ -71,6 +71,9 @@ not results, and are checked in section 2.
   * two hand-typed result numbers (see section 1)
   * overlapping tick labels in the outcome map
   * a first GIF that missed the hover card: the hover point was taken from the text node and not the claim range
+  * an overclaim in the X image and poster: the H2 headline said fact-check sites "add little", but the 95 % CI runs from
+    −5.8 to +9.2 points and does not exclude a sizeable gain. The headline now takes its verdict word from the CI rule
+    (`direction()`): "no detectable difference".
 * The demo GIF uses real Haiku verdicts with the verdict cache turned off. The recording cost about $0.10, in the ledger
   under "app & demos".
 * `tests/test_extension_e2e.py::test_failed_check_explains_why_in_the_card` failed once in a full run and passed when

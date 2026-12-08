@@ -119,8 +119,9 @@ def headlines(summary: dict) -> list[tuple[bool, str]]:
         (h4["f1_ci95"][0] > best,
          f"The claim extractor finds check-worthy sentences: F1 {h4['f1']:.2f} vs {best:.2f} for the best simple baseline"),
         (direction(h2["ci95"]) == "better",
-         (f"Reaching existing fact-check sites adds little: {pts(h2['diff'])} points (95 % CI {pts(h2['ci95'][0])} to "
-         f"{pts(h2['ci95'][1])}), inconclusive at n = {c['H2']['n_paired']}")),
+         # the verdict word comes from the CI (direction()), so the sentence cannot claim "little" or "no" effect
+         (f"Allowing existing fact-check sites: {direction(h2['ci95'])}, {pts(h2['diff'])} points "
+          f"(95 % CI {pts(h2['ci95'][0])} to {pts(h2['ci95'][1])}; n = {c['H2']['n_paired']})")),
         (False, (f"Rare labels stay hard: product F1 {prod['Not Enough Evidence']['f1']:.2f} on 'Not Enough Evidence' and "
                 f"{prod['Conflicting Evidence/Cherrypicking']['f1']:.2f} on 'Conflicting'")),
     ]
